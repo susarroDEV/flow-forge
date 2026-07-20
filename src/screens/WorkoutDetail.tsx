@@ -182,13 +182,13 @@ export function WorkoutDetail() {
                       <button
                         onClick={() => deleteSetLocal(s.id)}
                         aria-label="borrar serie"
-                        className="flex h-11 w-8 shrink-0 items-center justify-center text-zinc-600 active:text-red-400"
+                        className="-ml-1 flex h-11 w-6 shrink-0 items-center justify-center text-zinc-600 active:text-red-400"
                       >
                         <IconClose className="h-4 w-4" />
                       </button>
                     </div>
                     {rpeOpenId === s.id && (
-                      <div className="anim-fade-in mt-1.5 flex flex-wrap items-center gap-1 pl-7">
+                      <div className="anim-fade-in mt-1.5 flex items-center gap-1 overflow-x-auto pb-0.5">
                         {RPE_VALUES.map((v) => (
                           <button
                             key={v}
@@ -196,7 +196,7 @@ export function WorkoutDetail() {
                               patchRpeLocal(s.id, v);
                               setRpeOpenId(null);
                             }}
-                            className={`press rounded-lg px-2 py-1 text-xs font-semibold ${
+                            className={`press shrink-0 rounded-lg px-2 py-1 text-xs font-semibold ${
                               s.rpe === v ? "bg-amber-400 text-zinc-950" : "bg-zinc-800 text-zinc-400 active:bg-zinc-700"
                             }`}
                           >
@@ -209,7 +209,7 @@ export function WorkoutDetail() {
                               patchRpeLocal(s.id, null);
                               setRpeOpenId(null);
                             }}
-                            className="press rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 active:bg-zinc-800"
+                            className="press shrink-0 rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 active:bg-zinc-800"
                           >
                             quitar
                           </button>

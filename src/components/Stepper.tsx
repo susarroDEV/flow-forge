@@ -24,7 +24,7 @@ export function Stepper({
       >
         −
       </button>
-      <div className="min-w-[4.5rem] text-center">
+      <div className="w-20 shrink-0 text-center">
         <span className="text-lg font-semibold tabular-nums text-zinc-100">{shown}</span>
         {suffix && <span className="ml-1 text-xs text-zinc-500">{suffix}</span>}
       </div>

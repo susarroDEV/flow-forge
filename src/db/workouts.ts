@@ -206,10 +206,10 @@ export async function getRecentSetsForExercise(
   exerciseId: string,
   excludeWorkoutId?: number,
   limit = 3
-): Promise<{ weightKg: number; reps: number }[]> {
+): Promise<{ weightKg: number; reps: number; rpe: number | null }[]> {
   const db = await getDb();
-  const rows = await db.select<{ weight_kg: number; reps: number }[]>(
-    `SELECT s.weight_kg, s.reps
+  const rows = await db.select<{ weight_kg: number; reps: number; rpe: number | null }[]>(
+    `SELECT s.weight_kg, s.reps, s.rpe
      FROM workout_sets s
      JOIN workouts w ON w.id = s.workout_id
      WHERE s.exercise_id = $1 AND s.workout_id != $2 AND s.completed = 1
@@ -217,7 +217,7 @@ export async function getRecentSetsForExercise(
      LIMIT $3`,
     [exerciseId, excludeWorkoutId ?? -1, limit]
   );
-  return rows.map((r) => ({ weightKg: r.weight_kg, reps: r.reps }));
+  return rows.map((r) => ({ weightKg: r.weight_kg, reps: r.reps, rpe: r.rpe }));
 }
 
 export async function getLastWorkoutSummary(): Promise<WorkoutSummary | null> {

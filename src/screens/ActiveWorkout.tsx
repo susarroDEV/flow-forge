@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigation } from "../store/navigation";
 import { useActiveWorkout } from "../store/activeWorkout";
 import { SetRow } from "../components/SetRow";
@@ -31,8 +31,10 @@ export function ActiveWorkout() {
     discard,
   } = useActiveWorkout();
   const [picking, setPicking] = useState(false);
+  const scrollRestoreRef = useRef<number | null>(null);
 
   useWakeLock(workoutId != null);
+  useScrollRestore(picking, scrollRestoreRef);
 
   if (workoutId == null) {
     return (
@@ -171,6 +173,7 @@ export function ActiveWorkout() {
           excludeIds={exercises.map((e) => e.exercise.id)}
           onClose={() => setPicking(false)}
           onPick={(ex) => {
+            scrollRestoreRef.current = window.scrollY;
             addExercise(ex);
             setPicking(false);
           }}
@@ -188,6 +191,19 @@ function SessionClock({ startedAt }: { startedAt: string }) {
   }, []);
   const seconds = Math.max(0, Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000));
   return <p className="text-sm tabular-nums text-teal-400">{formatElapsed(seconds)}</p>;
+}
+
+function useScrollRestore(picking: boolean, ref: { current: number | null }) {
+  useEffect(() => {
+    if (picking) return;
+    const y = ref.current;
+    if (y == null) return;
+    ref.current = null;
+    const restore = () => window.scrollTo(0, y);
+    requestAnimationFrame(() => requestAnimationFrame(restore));
+    const id = setTimeout(restore, 200);
+    return () => clearTimeout(id);
+  }, [picking, ref]);
 }
 
 function useWakeLock(active: boolean) {
