@@ -199,10 +199,25 @@ function useScrollRestore(picking: boolean, ref: { current: number | null }) {
     const y = ref.current;
     if (y == null) return;
     ref.current = null;
+
     const restore = () => window.scrollTo(0, y);
-    requestAnimationFrame(() => requestAnimationFrame(restore));
-    const id = setTimeout(restore, 200);
-    return () => clearTimeout(id);
+    restore();
+
+    const vv = window.visualViewport;
+    vv?.addEventListener("resize", restore);
+
+    let frame2 = 0;
+    const frame1 = requestAnimationFrame(() => {
+      frame2 = requestAnimationFrame(restore);
+    });
+    const timers = [50, 150, 300, 450, 650, 900].map((ms) => setTimeout(restore, ms));
+
+    return () => {
+      vv?.removeEventListener("resize", restore);
+      cancelAnimationFrame(frame1);
+      cancelAnimationFrame(frame2);
+      timers.forEach(clearTimeout);
+    };
   }, [picking, ref]);
 }
 

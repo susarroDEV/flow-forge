@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigation } from "../store/navigation";
 import * as routinesRepo from "../db/routines";
 import type { Exercise } from "../types/models";
@@ -20,6 +20,18 @@ export function RoutineEdit() {
   const [picking, setPicking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [loaded, setLoaded] = useState(routineId == null);
+  const scrollRestoreRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (picking) return;
+    const y = scrollRestoreRef.current;
+    if (y == null) return;
+    scrollRestoreRef.current = null;
+    const restore = () => window.scrollTo(0, y);
+    requestAnimationFrame(() => requestAnimationFrame(restore));
+    const id = setTimeout(restore, 200);
+    return () => clearTimeout(id);
+  }, [picking]);
 
   useEffect(() => {
     if (routineId == null) return;

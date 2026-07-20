@@ -40,10 +40,22 @@ export function ExercisePicker({
     );
   }, [all, query, category, excludeIds]);
 
+  const dismissKeyboard = () => (document.activeElement as HTMLElement | null)?.blur();
+
+  const closePicker = () => {
+    dismissKeyboard();
+    onClose();
+  };
+
+  const pickExercise = (exercise: Exercise) => {
+    dismissKeyboard();
+    onPick(exercise);
+  };
+
   return (
     <div className="anim-rise fixed inset-0 z-30 flex flex-col bg-zinc-950 pt-[env(safe-area-inset-top)]">
       <header className="flex items-center gap-2 border-b border-zinc-800 p-3">
-        <button onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-400 active:bg-zinc-800" aria-label="cerrar">
+        <button onClick={closePicker} className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-400 active:bg-zinc-800" aria-label="cerrar">
           <IconClose />
         </button>
         <input
@@ -77,7 +89,7 @@ export function ExercisePicker({
             {filtered.map((e) => (
               <li key={e.id}>
                 <button
-                  onClick={() => onPick(e)}
+                  onClick={() => pickExercise(e)}
                   className="w-full rounded-xl bg-zinc-900 px-3 py-2.5 text-left active:bg-zinc-800"
                 >
                   <div className="flex items-center justify-between">
@@ -100,7 +112,7 @@ export function ExercisePicker({
           onCreated={(ex) => {
             setAll((prev) => [...prev, ex]);
             setCreating(false);
-            onPick(ex);
+            pickExercise(ex);
           }}
         />
       )}

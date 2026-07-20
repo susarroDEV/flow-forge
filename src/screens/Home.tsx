@@ -106,7 +106,7 @@ export function Home() {
           onClick={() => setPicking(false)}
         >
           <div
-            className="anim-slide-up max-h-[80vh] w-full overflow-y-auto rounded-t-3xl bg-zinc-900 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
+            className="anim-slide-up max-h-[65vh] w-full overflow-y-auto rounded-t-3xl bg-zinc-900 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between rounded-2xl bg-zinc-800/60 px-4 py-2.5">
