@@ -56,7 +56,7 @@ export function ActiveWorkout() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-4 pb-44 pt-[calc(env(safe-area-inset-top)+1rem)]">
+    <div className="mx-auto max-w-md px-4 pb-56 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <PRToast />
       <header className="mb-4 flex items-center justify-between gap-2">
         <div className="min-w-0">

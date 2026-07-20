@@ -13,7 +13,7 @@ import {
 import { ConfirmButton } from "../components/ConfirmButton";
 import { EmptyState } from "../components/EmptyState";
 import { Stepper } from "../components/Stepper";
-import { IconClose, IconTrash } from "../components/icons";
+import { IconBack, IconClose, IconTrash } from "../components/icons";
 
 const RPE_VALUES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
@@ -94,8 +94,12 @@ export function WorkoutDetail() {
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <div className="mb-3 flex items-center justify-between">
-        <button onClick={() => navigate("history")} className="text-sm text-zinc-400 active:text-zinc-200">
-          ← Historial
+        <button
+          onClick={() => navigate("history")}
+          aria-label="Volver al historial"
+          className="press flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 active:bg-zinc-800 active:text-zinc-200"
+        >
+          <IconBack className="h-5 w-5" />
         </button>
         <button
           onClick={() => setEditing(!editing)}

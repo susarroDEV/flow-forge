@@ -7,6 +7,7 @@ import type { ExerciseHistoryPoint, ExerciseSetEntry } from "../db/records";
 import type { Exercise } from "../types/models";
 import { formatDateRelative, formatWeight } from "../lib/dates";
 import { EmptyState } from "../components/EmptyState";
+import { IconBack } from "../components/icons";
 
 export function ExerciseHistory() {
   const { exerciseId, navigate } = useNavigation();
@@ -38,8 +39,12 @@ export function ExerciseHistory() {
 
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-[calc(env(safe-area-inset-top)+1rem)]">
-      <button onClick={() => navigate("history")} className="mb-3 text-sm text-zinc-400 active:text-zinc-200">
-        ← Historial
+      <button
+        onClick={() => navigate("history")}
+        aria-label="Volver al historial"
+        className="press mb-3 flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 active:bg-zinc-800 active:text-zinc-200"
+      >
+        <IconBack className="h-5 w-5" />
       </button>
 
       <h1 className="text-2xl font-bold text-zinc-100">{exercise?.name ?? "…"}</h1>
