@@ -16,7 +16,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100">
-      <div key={screen} className="anim-rise">
+      <div key={screen} className="anim-fade-in">
         {screen === "home" && <Home />}
         {screen === "workout" && <ActiveWorkout />}
         {screen === "history" && <History />}

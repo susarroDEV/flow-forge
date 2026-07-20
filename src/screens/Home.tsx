@@ -12,6 +12,7 @@ import {
   formatVolume,
   toDateInputValue,
 } from "../lib/dates";
+import { IconClose } from "../components/icons";
 
 export function Home() {
   const navigate = useNavigation((s) => s.navigate);
@@ -101,14 +102,20 @@ export function Home() {
       </section>
 
       {picking && (
-        <div
-          className="anim-fade-in fixed inset-0 z-30 flex items-end bg-black/60"
-          onClick={() => setPicking(false)}
-        >
-          <div
-            className="anim-slide-up max-h-[65vh] w-full overflow-y-auto rounded-t-3xl bg-zinc-900 p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]"
-            onClick={(e) => e.stopPropagation()}
-          >
+        <div className="anim-rise fixed inset-0 z-30 flex flex-col bg-zinc-950 pt-[env(safe-area-inset-top)]">
+          <header className="flex items-center justify-between border-b border-zinc-800 p-3">
+            <button
+              onClick={() => setPicking(false)}
+              aria-label="cerrar"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-400 active:bg-zinc-800"
+            >
+              <IconClose />
+            </button>
+            <h2 className="font-semibold text-zinc-100">Nuevo entrenamiento</h2>
+            <div className="w-10" />
+          </header>
+
+          <div className="flex-1 overflow-y-auto p-4 pb-[calc(env(safe-area-inset-bottom)+1rem)]">
             <div className="mb-4 flex items-center justify-between rounded-2xl bg-zinc-800/60 px-4 py-2.5">
               <span className="text-sm font-semibold uppercase tracking-wide text-zinc-500">
                 Fecha
