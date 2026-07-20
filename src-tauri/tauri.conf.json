@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "flow-forge",
+  "productName": "FlowForge",
   "version": "0.1.0",
   "identifier": "dev.susarro.flow-forge",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "flow-forge",
+        "title": "FlowForge",
         "width": 800,
         "height": 600
       }
