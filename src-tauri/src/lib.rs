@@ -15,9 +15,16 @@ pub fn run() {
       sql: include_str!("../migrations/002_seed_exercises.sql"),
       kind: MigrationKind::Up,
     },
+    Migration {
+      version: 3,
+      description: "tipo de sesion en workouts",
+      sql: include_str!("../migrations/003_workout_type.sql"),
+      kind: MigrationKind::Up,
+    },
   ];
 
   tauri::Builder::default()
+    .plugin(tauri_plugin_notification::init())
     .plugin(
       tauri_plugin_sql::Builder::default()
         .add_migrations("sqlite:flowforge.db", migrations)

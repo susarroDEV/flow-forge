@@ -34,7 +34,7 @@ export interface WorkoutExercise {
 
 export interface Workout {
   id: number;
-  date: string;               // ISO 8601
+  date: string;
   type: Category | null;
   name: string | null;
   routineId: number | null;
@@ -42,3 +42,50 @@ export interface Workout {
   notes: string | null;
   exercises: WorkoutExercise[];
 }
+
+export interface WorkoutSummary {
+  id: number;
+  date: string;
+  type: Category | null;
+  name: string | null;
+  durationMin: number | null;
+  exerciseCount: number;
+  setCount: number;
+  totalVolumeKg: number;
+}
+
+export const CATEGORIES: Category[] = ["push", "pull", "legs", "core", "full"];
+
+export const CATEGORY_LABELS: Record<Category, string> = {
+  push: "Push",
+  pull: "Pull",
+  legs: "Pierna",
+  core: "Core",
+  full: "Full body",
+};
+
+export const MUSCLE_LABELS: Record<Muscle, string> = {
+  quadriceps: "Cuádriceps",
+  glutes: "Glúteo",
+  hamstrings: "Isquios",
+  calves: "Gemelo",
+  adductors: "Aductores",
+  lats: "Dorsal",
+  middle_back: "Espalda media",
+  upper_back: "Espalda alta",
+  lower_back: "Lumbar",
+  traps: "Trapecio",
+  chest: "Pecho",
+  upper_chest: "Pecho superior",
+  shoulders: "Hombro",
+  front_delts: "Deltoide anterior",
+  lateral_delts: "Deltoide lateral",
+  rear_delts: "Deltoide posterior",
+  biceps: "Bíceps",
+  triceps: "Tríceps",
+  forearms: "Antebrazo",
+  abs: "Abdomen",
+  obliques: "Oblicuos",
+};
+
+export const MUSCLES: Muscle[] = Object.keys(MUSCLE_LABELS) as Muscle[];
