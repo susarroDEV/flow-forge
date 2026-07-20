@@ -39,14 +39,22 @@ export function RestTimerOverlay() {
 
   return (
     <div className="anim-slide-up fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+7.6rem)] z-10 mx-auto max-w-md px-4">
-      <div className="flex items-center justify-between rounded-2xl bg-teal-950/95 px-4 py-2.5 shadow-lg shadow-black/40 ring-1 ring-teal-800/60">
+      <div
+        className={`flex items-center justify-between rounded-2xl px-4 py-2.5 shadow-lg shadow-black/40 ring-1 transition-colors duration-500 ${
+          ending ? "bg-orange-600/20 ring-orange-500/60" : "bg-teal-950/95 ring-teal-800/60"
+        }`}
+      >
         <div className="flex items-baseline gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-teal-500">
+          <span
+            className={`text-xs font-semibold uppercase tracking-wide ${
+              ending ? "text-amber-400" : "text-teal-500"
+            }`}
+          >
             Descanso
           </span>
           <span
             className={`text-xl font-bold tabular-nums transition-colors ${
-              ending ? "animate-pulse text-teal-100" : "text-teal-300"
+              ending ? "animate-pulse text-amber-400" : "text-teal-300"
             }`}
           >
             {formatElapsed(remaining)}

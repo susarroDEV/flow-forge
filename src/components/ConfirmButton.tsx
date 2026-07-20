@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 export function ConfirmButton({
   label,
@@ -6,12 +6,14 @@ export function ConfirmButton({
   onConfirm,
   className = "",
   confirmClassName = "",
+  ariaLabel,
 }: {
-  label: string;
-  confirmLabel: string;
+  label: ReactNode;
+  confirmLabel: ReactNode;
   onConfirm: () => void;
   className?: string;
   confirmClassName?: string;
+  ariaLabel?: string;
 }) {
   const [armed, setArmed] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -33,6 +35,7 @@ export function ConfirmButton({
     <button
       type="button"
       onClick={handleClick}
+      aria-label={ariaLabel}
       className={armed ? `anim-wiggle ${confirmClassName}` : `press ${className}`}
     >
       {armed ? confirmLabel : label}

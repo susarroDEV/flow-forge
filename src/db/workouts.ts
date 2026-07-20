@@ -45,6 +45,11 @@ export async function updateSet(setId: number, weightKg: number, reps: number): 
   ]);
 }
 
+export async function updateSetRpe(setId: number, rpe: number | null): Promise<void> {
+  const db = await getDb();
+  await db.execute("UPDATE workout_sets SET rpe = $1 WHERE id = $2", [rpe, setId]);
+}
+
 export async function deleteSet(setId: number): Promise<void> {
   const db = await getDb();
   await db.execute("DELETE FROM workout_sets WHERE id = $1", [setId]);

@@ -7,6 +7,8 @@ import { WorkoutDetail } from "./screens/WorkoutDetail";
 import { Routines } from "./screens/Routines";
 import { RoutineEdit } from "./screens/RoutineEdit";
 import { Exercises } from "./screens/Exercises";
+import { ExerciseHistory } from "./screens/ExerciseHistory";
+import { Stats } from "./screens/Stats";
 import "./App.css";
 
 function App() {
@@ -22,6 +24,8 @@ function App() {
         {screen === "routines" && <Routines />}
         {screen === "routineEdit" && <RoutineEdit />}
         {screen === "exercises" && <Exercises />}
+        {screen === "exerciseHistory" && <ExerciseHistory />}
+        {screen === "stats" && <Stats />}
       </div>
       <TabBar />
     </div>

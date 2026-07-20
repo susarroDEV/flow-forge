@@ -5,6 +5,7 @@ import type { Exercise } from "../types/models";
 import { Stepper } from "../components/Stepper";
 import { ExercisePicker } from "../components/ExercisePicker";
 import { EmptyState } from "../components/EmptyState";
+import { IconClose, IconPlus } from "../components/icons";
 
 interface Item {
   exercise: Exercise;
@@ -70,8 +71,12 @@ export function RoutineEdit() {
   return (
     <div className="mx-auto max-w-md px-4 pb-24 pt-[calc(env(safe-area-inset-top)+1rem)]">
       <header className="mb-4 flex items-center justify-between">
-        <button onClick={() => navigate("routines")} className="px-2 py-1 text-zinc-400">
-          Cancelar
+        <button
+          onClick={() => navigate("routines")}
+          aria-label="Cancelar"
+          className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 active:bg-zinc-800"
+        >
+          <IconClose className="h-4 w-4" />
         </button>
         <h1 className="font-semibold text-zinc-100">
           {routineId == null ? "Nueva rutina" : "Editar rutina"}
@@ -123,7 +128,7 @@ export function RoutineEdit() {
                   className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 active:text-red-400"
                   aria-label="quitar"
                 >
-                  ✕
+                  <IconClose className="h-4 w-4" />
                 </button>
               </div>
             </div>
@@ -143,9 +148,10 @@ export function RoutineEdit() {
 
       <button
         onClick={() => setPicking(true)}
-        className="mt-4 w-full rounded-2xl border border-dashed border-zinc-600 py-4 font-semibold text-zinc-300 active:bg-zinc-800"
+        aria-label="Añadir ejercicio"
+        className="mt-4 flex w-full items-center justify-center rounded-2xl border border-dashed border-zinc-600 py-4 text-zinc-300 active:bg-zinc-800"
       >
-        + Añadir ejercicio
+        <IconPlus className="h-5 w-5" />
       </button>
 
       {picking && (

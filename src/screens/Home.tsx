@@ -62,14 +62,14 @@ export function Home() {
       {workoutId != null ? (
         <button
           onClick={() => navigate("workout")}
-          className="press mb-4 w-full rounded-2xl bg-teal-600 py-5 text-lg font-bold text-white active:bg-teal-500"
+          className="press anim-glow mb-4 w-full rounded-2xl bg-teal-600 py-5 text-lg font-bold text-white ring-1 ring-orange-500/40 active:bg-teal-500"
         >
           Continuar entrenamiento →
         </button>
       ) : (
         <button
           onClick={openPicker}
-          className="press anim-glow mb-4 w-full rounded-2xl bg-teal-600 py-5 text-lg font-bold text-white active:bg-teal-500"
+          className="press anim-glow mb-4 w-full rounded-2xl bg-teal-600 py-5 text-lg font-bold text-white ring-1 ring-orange-500/40 active:bg-teal-500"
         >
           Empezar entrenamiento
         </button>

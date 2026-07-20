@@ -13,11 +13,15 @@ import {
 import { ConfirmButton } from "../components/ConfirmButton";
 import { EmptyState } from "../components/EmptyState";
 import { Stepper } from "../components/Stepper";
+import { IconClose, IconTrash } from "../components/icons";
+
+const RPE_VALUES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10];
 
 export function WorkoutDetail() {
   const { workoutId, navigate } = useNavigation();
   const [workout, setWorkout] = useState<Workout | null | undefined>(undefined);
   const [editing, setEditing] = useState(false);
+  const [rpeOpenId, setRpeOpenId] = useState<number | null>(null);
 
   useEffect(() => {
     if (workoutId == null) return;
@@ -51,6 +55,21 @@ export function WorkoutDetail() {
           }
     );
     void workoutsRepo.updateSet(setId, weightKg, reps);
+  };
+
+  const patchRpeLocal = (setId: number, rpe: number | null) => {
+    setWorkout((w) =>
+      w == null
+        ? w
+        : {
+            ...w,
+            exercises: w.exercises.map((e) => ({
+              ...e,
+              sets: e.sets.map((s) => (s.id === setId ? { ...s, rpe } : s)),
+            })),
+          }
+    );
+    void workoutsRepo.updateSetRpe(setId, rpe);
   };
 
   const deleteSetLocal = (setId: number) => {
@@ -130,33 +149,73 @@ export function WorkoutDetail() {
             {editing ? (
               <div className="space-y-1.5">
                 {entry.sets.map((s) => (
-                  <div key={s.id} className="flex items-center gap-2 rounded-xl bg-zinc-800/40 px-2 py-1.5">
-                    <span className="w-5 text-center text-sm font-semibold text-zinc-500">
-                      {s.setNumber}
-                    </span>
-                    <div className="flex flex-1 flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-4">
-                      <Stepper
-                        value={s.weightKg}
-                        step={2.5}
-                        format={formatWeight}
-                        suffix="kg"
-                        onChange={(v) => patchSetLocal(s.id, v, s.reps)}
-                      />
-                      <Stepper
-                        value={s.reps}
-                        step={1}
-                        min={1}
-                        suffix="reps"
-                        onChange={(v) => patchSetLocal(s.id, s.weightKg, v)}
-                      />
+                  <div key={s.id} className="rounded-xl bg-zinc-800/40 px-2 py-1.5">
+                    <div className="flex items-center gap-2">
+                      <span className="w-5 text-center text-sm font-semibold text-zinc-500">
+                        {s.setNumber}
+                      </span>
+                      <div className="flex flex-1 flex-col items-center gap-1 sm:flex-row sm:justify-center sm:gap-4">
+                        <Stepper
+                          value={s.weightKg}
+                          step={2.5}
+                          format={formatWeight}
+                          suffix="kg"
+                          onChange={(v) => patchSetLocal(s.id, v, s.reps)}
+                        />
+                        <Stepper
+                          value={s.reps}
+                          step={1}
+                          min={1}
+                          suffix="reps"
+                          onChange={(v) => patchSetLocal(s.id, s.weightKg, v)}
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setRpeOpenId(rpeOpenId === s.id ? null : s.id)}
+                        className={`press shrink-0 rounded-lg px-1.5 py-1 text-[11px] font-semibold ${
+                          s.rpe != null ? "text-amber-400" : "text-zinc-600"
+                        }`}
+                      >
+                        {s.rpe != null ? `RPE ${s.rpe}` : "RPE"}
+                      </button>
+                      <button
+                        onClick={() => deleteSetLocal(s.id)}
+                        aria-label="borrar serie"
+                        className="flex h-11 w-8 shrink-0 items-center justify-center text-zinc-600 active:text-red-400"
+                      >
+                        <IconClose className="h-4 w-4" />
+                      </button>
                     </div>
-                    <button
-                      onClick={() => deleteSetLocal(s.id)}
-                      aria-label="borrar serie"
-                      className="flex h-11 w-8 shrink-0 items-center justify-center text-zinc-600 active:text-red-400"
-                    >
-                      ✕
-                    </button>
+                    {rpeOpenId === s.id && (
+                      <div className="anim-fade-in mt-1.5 flex flex-wrap items-center gap-1 pl-7">
+                        {RPE_VALUES.map((v) => (
+                          <button
+                            key={v}
+                            onClick={() => {
+                              patchRpeLocal(s.id, v);
+                              setRpeOpenId(null);
+                            }}
+                            className={`press rounded-lg px-2 py-1 text-xs font-semibold ${
+                              s.rpe === v ? "bg-amber-400 text-zinc-950" : "bg-zinc-800 text-zinc-400 active:bg-zinc-700"
+                            }`}
+                          >
+                            {v}
+                          </button>
+                        ))}
+                        {s.rpe != null && (
+                          <button
+                            onClick={() => {
+                              patchRpeLocal(s.id, null);
+                              setRpeOpenId(null);
+                            }}
+                            className="press rounded-lg px-2 py-1 text-xs font-medium text-zinc-500 active:bg-zinc-800"
+                          >
+                            quitar
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
@@ -170,7 +229,12 @@ export function WorkoutDetail() {
                         {formatWeight(s.weightKg)} kg
                       </td>
                       <td className="w-6 py-1.5 text-center text-zinc-600">×</td>
-                      <td className="py-1.5 tabular-nums text-zinc-100">{s.reps}</td>
+                      <td className="py-1.5 tabular-nums text-zinc-100">
+                        {s.reps}
+                        {s.rpe != null && (
+                          <span className="ml-1.5 text-[10px] font-semibold text-amber-400">RPE {s.rpe}</span>
+                        )}
+                      </td>
                       <td className="py-1.5 text-right text-xs text-zinc-500">
                         {formatVolume(s.weightKg * s.reps)}
                       </td>
@@ -184,10 +248,11 @@ export function WorkoutDetail() {
       </div>
 
       <ConfirmButton
-        label="Borrar sesión"
+        label={<IconTrash className="h-5 w-5" />}
         confirmLabel="¿Seguro? Toca otra vez para borrar"
         onConfirm={handleDelete}
-        className="mt-6 w-full rounded-2xl border border-zinc-800 py-3 text-sm font-medium text-zinc-500 active:bg-zinc-900"
+        ariaLabel="Borrar sesión"
+        className="mt-6 flex w-full items-center justify-center rounded-2xl border border-zinc-800 py-3 text-zinc-500 active:bg-zinc-900"
         confirmClassName="mt-6 w-full rounded-2xl bg-red-950 py-3 text-sm font-bold text-red-400"
       />
     </div>

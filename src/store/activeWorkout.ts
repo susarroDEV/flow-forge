@@ -2,8 +2,10 @@ import { create } from "zustand";
 import type { Category, Exercise } from "../types/models";
 import type { RoutineDetail } from "../db/routines";
 import * as workoutsRepo from "../db/workouts";
-import { minutesSince } from "../lib/dates";
+import * as recordsRepo from "../db/records";
+import { minutesSince, formatWeight } from "../lib/dates";
 import { suggestNext, type Suggestion } from "../lib/suggestion";
+import { estimatedOneRepMax } from "../lib/oneRepMax";
 import { useRestTimer } from "./restTimer";
 import { ensureNotificationPermission } from "../lib/notify";
 
@@ -12,7 +14,9 @@ export interface ActiveSet {
   dbId: number | null;
   weightKg: number;
   reps: number;
+  rpe: number | null;
   completed: boolean;
+  isPR: boolean;
 }
 
 export interface ActiveExercise {
@@ -22,12 +26,18 @@ export interface ActiveExercise {
   suggestion: Suggestion | null;
 }
 
+export interface PRToast {
+  exerciseName: string;
+  message: string;
+}
+
 interface ActiveWorkoutState {
   workoutId: number | null;
   startedAt: string | null;
   type: Category | null;
   name: string | null;
   exercises: ActiveExercise[];
+  prToast: PRToast | null;
 
   start: (type: Category | null, dateIso?: string) => Promise<void>;
   startFromRoutine: (routine: RoutineDetail, dateIso?: string) => Promise<void>;
@@ -36,10 +46,12 @@ interface ActiveWorkoutState {
   addSet: (exerciseId: string) => void;
   applySuggestion: (exerciseId: string) => void;
   updateSet: (exerciseId: string, key: string, patch: { weightKg?: number; reps?: number }) => Promise<void>;
+  setRpe: (exerciseId: string, key: string, rpe: number | null) => Promise<void>;
   toggleSet: (exerciseId: string, key: string) => Promise<void>;
   removeSet: (exerciseId: string, key: string) => Promise<void>;
   finish: () => Promise<number | null>;
   discard: () => Promise<void>;
+  clearPrToast: () => void;
 }
 
 const DEFAULT_WEIGHT = 20;
@@ -53,6 +65,7 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
   type: null,
   name: null,
   exercises: [],
+  prToast: null,
 
   start: async (type, dateIso) => {
     if (get().workoutId != null) return;
@@ -80,7 +93,9 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
         weightKg:
           suggestion?.weightKg ?? lastSession[i]?.weightKg ?? lastSession[0]?.weightKg ?? DEFAULT_WEIGHT,
         reps: suggestion?.reps ?? lastSession[i]?.reps ?? re.targetReps ?? DEFAULT_REPS,
+        rpe: null,
         completed: false,
+        isPR: false,
       }));
       exercises.push({ exercise: re.exercise, sets, lastSession, suggestion });
     }
@@ -108,7 +123,9 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
       dbId: null,
       weightKg: suggestion?.weightKg ?? lastSession[0]?.weightKg ?? DEFAULT_WEIGHT,
       reps: suggestion?.reps ?? lastSession[0]?.reps ?? DEFAULT_REPS,
+      rpe: null,
       completed: false,
+      isPR: false,
     };
     set({ exercises: [...exercises, { exercise, sets: [first], lastSession, suggestion }] });
   },
@@ -132,7 +149,9 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
           dbId: null,
           weightKg: last?.weightKg ?? DEFAULT_WEIGHT,
           reps: last?.reps ?? DEFAULT_REPS,
+          rpe: null,
           completed: false,
+          isPR: false,
         };
         return { ...e, sets: [...e.sets, next] };
       }),
@@ -161,6 +180,16 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     }
   },
 
+  setRpe: async (exerciseId, key, rpe) => {
+    const entry = get().exercises.find((e) => e.exercise.id === exerciseId);
+    const current = entry?.sets.find((s) => s.key === key);
+    if (!current) return;
+    patchSet(set, get, exerciseId, key, { rpe });
+    if (current.dbId != null) {
+      await workoutsRepo.updateSetRpe(current.dbId, rpe);
+    }
+  },
+
   toggleSet: async (exerciseId, key) => {
     const { workoutId, exercises } = get();
     if (workoutId == null) return;
@@ -170,18 +199,32 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
 
     if (!target.completed) {
       const setNumber = entry.sets.filter((s) => s.completed).length + 1;
+      const prevBest = await recordsRepo.getBestForExercise(exerciseId);
+      const newE1rm = estimatedOneRepMax(target.weightKg, target.reps);
+      const isPR = prevBest == null || newE1rm > prevBest.e1rm;
+
       const dbId = await workoutsRepo.insertSet({
         workoutId,
         exerciseId,
         setNumber,
         weightKg: target.weightKg,
         reps: target.reps,
+        rpe: target.rpe,
       });
-      patchSet(set, get, exerciseId, key, { completed: true, dbId });
+      patchSet(set, get, exerciseId, key, { completed: true, dbId, isPR });
       useRestTimer.getState().start();
+
+      if (isPR) {
+        set({
+          prToast: {
+            exerciseName: entry.exercise.name,
+            message: `${formatWeight(target.weightKg)} kg × ${target.reps}`,
+          },
+        });
+      }
     } else {
       if (target.dbId != null) await workoutsRepo.deleteSet(target.dbId);
-      patchSet(set, get, exerciseId, key, { completed: false, dbId: null });
+      patchSet(set, get, exerciseId, key, { completed: false, dbId: null, isPR: false });
     }
   },
 
@@ -203,11 +246,11 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const hasSets = exercises.some((e) => e.sets.some((s) => s.completed));
     if (!hasSets) {
       await workoutsRepo.deleteWorkout(workoutId);
-      set({ workoutId: null, startedAt: null, type: null, name: null, exercises: [] });
+      set({ workoutId: null, startedAt: null, type: null, name: null, exercises: [], prToast: null });
       return null;
     }
     await workoutsRepo.finishWorkout(workoutId, Math.max(1, minutesSince(startedAt)));
-    set({ workoutId: null, startedAt: null, type: null, name: null, exercises: [] });
+    set({ workoutId: null, startedAt: null, type: null, name: null, exercises: [], prToast: null });
     return workoutId;
   },
 
@@ -215,8 +258,10 @@ export const useActiveWorkout = create<ActiveWorkoutState>((set, get) => ({
     const { workoutId } = get();
     useRestTimer.getState().stop();
     if (workoutId != null) await workoutsRepo.deleteWorkout(workoutId);
-    set({ workoutId: null, startedAt: null, type: null, name: null, exercises: [] });
+    set({ workoutId: null, startedAt: null, type: null, name: null, exercises: [], prToast: null });
   },
+
+  clearPrToast: () => set({ prToast: null }),
 }));
 
 type SetFn = (partial: Partial<ActiveWorkoutState>) => void;

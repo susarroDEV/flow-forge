@@ -6,6 +6,8 @@ import { ExercisePicker } from "../components/ExercisePicker";
 import { ConfirmButton } from "../components/ConfirmButton";
 import { EmptyState } from "../components/EmptyState";
 import { RestDurationButton, RestTimerOverlay } from "../components/RestTimer";
+import { PRToast } from "../components/PRToast";
+import { IconClose, IconPlus, IconTrash } from "../components/icons";
 import { CATEGORY_LABELS, MUSCLE_LABELS } from "../types/models";
 import { formatElapsed, formatWeight } from "../lib/dates";
 
@@ -22,6 +24,7 @@ export function ActiveWorkout() {
     addSet,
     applySuggestion,
     updateSet,
+    setRpe,
     toggleSet,
     removeSet,
     finish,
@@ -52,6 +55,7 @@ export function ActiveWorkout() {
 
   return (
     <div className="mx-auto max-w-md px-4 pb-44 pt-[calc(env(safe-area-inset-top)+1rem)]">
+      <PRToast />
       <header className="mb-4 flex items-center justify-between gap-2">
         <div className="min-w-0">
           <h1 className="truncate text-xl font-bold text-zinc-100">
@@ -62,10 +66,11 @@ export function ActiveWorkout() {
         <div className="flex shrink-0 items-center gap-2">
           <RestDurationButton />
           <ConfirmButton
-            label="Descartar"
+            label={<IconTrash className="h-5 w-5" />}
             confirmLabel="¿Seguro?"
             onConfirm={handleDiscard}
-            className="rounded-xl px-3 py-2 text-sm text-zinc-500 active:bg-zinc-800"
+            ariaLabel="Descartar entrenamiento"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 active:bg-zinc-800"
             confirmClassName="rounded-xl bg-red-950 px-3 py-2 text-sm font-semibold text-red-400"
           />
         </div>
@@ -100,16 +105,17 @@ export function ActiveWorkout() {
                 {entry.suggestion != null && (
                   <button
                     onClick={() => applySuggestion(entry.exercise.id)}
-                    className="press anim-fade-in mt-1.5 inline-flex items-center gap-1 rounded-full bg-teal-600/15 px-2.5 py-1 text-xs font-semibold text-teal-300 ring-1 ring-teal-700/40 active:bg-teal-600/30"
+                    className="press anim-fade-in mt-1.5 inline-flex items-center gap-1 rounded-full bg-orange-600/15 px-2.5 py-1 text-xs font-semibold text-amber-400 ring-1 ring-orange-600/40 active:bg-orange-600/30"
                   >
                     ✦ Sugerencia: {formatWeight(entry.suggestion.weightKg)} kg × {entry.suggestion.reps}
                   </button>
                 )}
               </div>
               <ConfirmButton
-                label="✕"
+                label={<IconClose className="h-4 w-4" />}
                 confirmLabel="Quitar"
                 onConfirm={() => removeExercise(entry.exercise.id)}
+                ariaLabel="Quitar ejercicio"
                 className="flex h-8 w-8 items-center justify-center rounded-lg text-zinc-600 active:bg-zinc-800"
                 confirmClassName="rounded-lg bg-red-950 px-2 py-1 text-xs font-semibold text-red-400"
               />
@@ -124,15 +130,17 @@ export function ActiveWorkout() {
                   onPatch={(patch) => updateSet(entry.exercise.id, s.key, patch)}
                   onToggle={() => toggleSet(entry.exercise.id, s.key)}
                   onRemove={() => removeSet(entry.exercise.id, s.key)}
+                  onRpeChange={(rpe) => setRpe(entry.exercise.id, s.key, rpe)}
                 />
               ))}
             </div>
 
             <button
               onClick={() => addSet(entry.exercise.id)}
-              className="press mt-2 w-full rounded-xl border border-dashed border-zinc-700 py-2.5 text-sm font-medium text-zinc-400 active:bg-zinc-800"
+              aria-label="Añadir serie"
+              className="press mt-2 flex w-full items-center justify-center rounded-xl border border-dashed border-zinc-700 py-2.5 text-zinc-400 active:bg-zinc-800"
             >
-              + Serie
+              <IconPlus className="h-4 w-4" />
             </button>
           </section>
         ))}
@@ -140,9 +148,10 @@ export function ActiveWorkout() {
 
       <button
         onClick={() => setPicking(true)}
-        className="press mt-4 w-full rounded-2xl border border-dashed border-zinc-600 py-4 font-semibold text-zinc-300 active:bg-zinc-800"
+        aria-label="Añadir ejercicio"
+        className="press mt-4 flex w-full items-center justify-center rounded-2xl border border-dashed border-zinc-600 py-4 text-zinc-300 active:bg-zinc-800"
       >
-        + Añadir ejercicio
+        <IconPlus className="h-5 w-5" />
       </button>
 
       <RestTimerOverlay />

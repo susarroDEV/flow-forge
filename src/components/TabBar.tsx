@@ -4,15 +4,6 @@ import { useActiveWorkout } from "../store/activeWorkout";
 
 const TABS: { screen: Screen; label: string; icon: JSX.Element }[] = [
   {
-    screen: "home",
-    label: "Inicio",
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1v-10.5Z" />
-      </svg>
-    ),
-  },
-  {
     screen: "history",
     label: "Historial",
     icon: (
@@ -32,11 +23,29 @@ const TABS: { screen: Screen; label: string; icon: JSX.Element }[] = [
     ),
   },
   {
+    screen: "home",
+    label: "Inicio",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1v-10.5Z" />
+      </svg>
+    ),
+  },
+  {
     screen: "exercises",
     label: "Ejercicios",
     icon: (
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
         <path strokeLinecap="round" strokeLinejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11" />
+      </svg>
+    ),
+  },
+  {
+    screen: "stats",
+    label: "Stats",
+    icon: (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-6 w-6">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 20V10M11 20V4M18 20v-7" />
       </svg>
     ),
   },

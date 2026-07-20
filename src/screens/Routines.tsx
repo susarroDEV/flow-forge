@@ -5,6 +5,7 @@ import * as routinesRepo from "../db/routines";
 import type { RoutineSummary } from "../db/routines";
 import { ConfirmButton } from "../components/ConfirmButton";
 import { EmptyState } from "../components/EmptyState";
+import { IconPlus, IconTrash } from "../components/icons";
 
 export function Routines() {
   const navigate = useNavigation((s) => s.navigate);
@@ -42,9 +43,10 @@ export function Routines() {
         <h1 className="text-2xl font-bold text-zinc-100">Rutinas</h1>
         <button
           onClick={() => navigate("routineEdit")}
-          className="rounded-xl bg-teal-600 px-3 py-2 text-sm font-semibold text-white active:bg-teal-500"
+          aria-label="Nueva rutina"
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white active:bg-teal-500"
         >
-          + Nueva
+          <IconPlus />
         </button>
       </div>
 
@@ -78,10 +80,11 @@ export function Routines() {
                   </button>
                 )}
                 <ConfirmButton
-                  label="Borrar"
+                  label={<IconTrash className="h-4 w-4" />}
                   confirmLabel="¿Seguro?"
                   onConfirm={() => remove(r.id)}
-                  className="rounded-xl px-3 py-2.5 text-sm text-zinc-500 active:bg-zinc-800"
+                  ariaLabel="Borrar rutina"
+                  className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-500 active:bg-zinc-800"
                   confirmClassName="rounded-xl bg-red-950 px-3 py-2.5 text-sm font-semibold text-red-400"
                 />
               </div>

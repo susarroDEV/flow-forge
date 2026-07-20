@@ -9,6 +9,7 @@ import {
 } from "../types/models";
 import { CreateExerciseForm } from "../components/ExercisePicker";
 import { EmptyState } from "../components/EmptyState";
+import { IconPlus } from "../components/icons";
 
 export function Exercises() {
   const [all, setAll] = useState<Exercise[]>([]);
@@ -35,9 +36,10 @@ export function Exercises() {
         <h1 className="text-2xl font-bold text-zinc-100">Ejercicios</h1>
         <button
           onClick={() => setCreating(true)}
-          className="rounded-xl bg-teal-600 px-3 py-2 text-sm font-semibold text-white active:bg-teal-500"
+          aria-label="Nuevo ejercicio"
+          className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white active:bg-teal-500"
         >
-          + Nuevo
+          <IconPlus />
         </button>
       </div>
 

@@ -28,8 +28,14 @@
 }
 
 @keyframes ff-glow {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(20, 184, 166, 0); }
-  50% { box-shadow: 0 0 18px 2px rgba(20, 184, 166, 0.35); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
+  50% { box-shadow: 0 0 20px 3px rgba(249, 115, 22, 0.45); }
+}
+
+@keyframes ff-spark {
+  0% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65); }
+  70% { box-shadow: 0 0 0 12px rgba(249, 115, 22, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0); }
 }
 
 .anim-fade-in { animation: ff-fade-in 0.2s ease-out both; }
@@ -38,6 +44,7 @@
 .anim-pop { animation: ff-pop 0.25s ease-out; }
 .anim-wiggle { animation: ff-wiggle 0.3s ease-in-out; }
 .anim-glow { animation: ff-glow 1.6s ease-in-out infinite; }
+.anim-spark { animation: ff-spark 0.5s ease-out; }
 
 .press { transition: transform 0.1s ease, opacity 0.1s ease; }
 .press:active { transform: scale(0.97); }

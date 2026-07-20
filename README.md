@@ -1,6 +1,6 @@
-# Tauri + React + Typescript
+# FlowForge
 
-This template should help get you started developing with Tauri, React and Typescript in Vite.
+Registro de entrenamientos de fuerza. Tauri + React + TypeScript + Vite.
 
 ## Recommended IDE Setup
 

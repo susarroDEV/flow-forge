@@ -10,6 +10,7 @@ import {
   type Muscle,
 } from "../types/models";
 import { EmptyState } from "./EmptyState";
+import { IconClose, IconPlus } from "./icons";
 
 export function ExercisePicker({
   onPick,
@@ -43,7 +44,7 @@ export function ExercisePicker({
     <div className="anim-rise fixed inset-0 z-30 flex flex-col bg-zinc-950 pt-[env(safe-area-inset-top)]">
       <header className="flex items-center gap-2 border-b border-zinc-800 p-3">
         <button onClick={onClose} className="flex h-10 w-10 items-center justify-center rounded-xl text-zinc-400 active:bg-zinc-800" aria-label="cerrar">
-          ✕
+          <IconClose />
         </button>
         <input
           autoFocus
@@ -54,9 +55,10 @@ export function ExercisePicker({
         />
         <button
           onClick={() => setCreating(true)}
-          className="flex h-10 items-center rounded-xl bg-teal-600 px-3 text-sm font-semibold text-white active:bg-teal-500"
+          aria-label="Crear ejercicio"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white active:bg-teal-500"
         >
-          + Nuevo
+          <IconPlus />
         </button>
       </header>
 
@@ -149,7 +151,9 @@ export function CreateExerciseForm({
   return (
     <div className="anim-rise fixed inset-0 z-40 flex flex-col bg-zinc-950 pt-[env(safe-area-inset-top)]">
       <header className="flex items-center justify-between border-b border-zinc-800 p-3">
-        <button onClick={onCancel} className="px-2 py-1 text-zinc-400">Cancelar</button>
+        <button onClick={onCancel} aria-label="Cancelar" className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 active:bg-zinc-800">
+          <IconClose className="h-4 w-4" />
+        </button>
         <h2 className="font-semibold text-zinc-100">Nuevo ejercicio</h2>
         <button
           onClick={save}
